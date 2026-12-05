@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Update Help: the book Help shows for Update (Help → Update Help).
+     The format is XLP; see nextbsd/apps-help's README. -->
+<document>
+<header>
+  <title>Update Help</title>
+</header>
+
+<chapter id="updating" name="Updating NextBSD" keywords="update upgrade check new version system">
+<p>Update keeps NextBSD itself up to date. NextBSD is updated as a whole:
+an update is a new version of NextBSD, with nothing to choose piece by
+piece.</p>
+
+<aside>
+  <h2>Good to know</h2>
+  <ul>
+    <li>Update checks only when you ask. It never downloads or installs
+    anything on its own.</li>
+    <li>Every update needs a restart.</li>
+    <li>Apps you installed with Software are updated in Software.</li>
+  </ul>
+  <related>
+    <ref id="installing">Downloading and installing</ref>
+    <ref id="restarting">Restarting after an update</ref>
+    <ref book="Software" id="updates">Updating apps in Software</ref>
+  </related>
+</aside>
+
+<img src="update-window.png" width="520"/>
+
+<p>The window shows the version of NextBSD you have. Click <b>Check for
+Updates</b> (or choose it in the Update menu): Update asks NextBSD's
+package repository what's new. <b>Stop</b> stops the check.</p>
+
+<p>If there's nothing new, Update says <b>No updates available</b>. If
+there is, it shows the new version and how much there is to download,
+with a <b>Download</b> button.</p>
+</chapter>
+
+<chapter id="installing" name="Downloading and installing" keywords="download install administrator boot environment progress">
+<p><b>Download</b> fetches the update. The bar shows how much has come and
+about how long is left; you can keep working. <b>Cancel</b> stops it.
+Nothing is installed while it downloads.</p>
+
+<p>When the download is done, Update says the update is ready. Click
+<b>Install Now…</b> and have an administrator approve it. Installing takes
+a few minutes.</p>
+
+<aside>
+  <note>Quitting Update stops a check or a download; what was already
+  downloaded is kept. An install goes on after you quit, and Update shows
+  it again when you open it.</note>
+  <related>
+    <ref id="versions">Installed Versions</ref>
+    <ref id="trouble">If something doesn't work</ref>
+  </related>
+</aside>
+
+<p>How it installs depends on how NextBSD was installed on your
+computer:</p>
+<ul>
+  <li><b>With Installed Versions</b> (Update has an <b>Installed
+  Versions…</b> button): the update goes into a new copy of the system,
+  alongside the one you're using. You can keep working; nothing you're
+  using changes until you restart, and the version you have now stays
+  installed.</li>
+  <li><b>Otherwise</b>, the update is installed over the running system.
+  Don't turn off your computer while it installs.</li>
+</ul>
+</chapter>
+
+<chapter id="restarting" name="Restarting after an update" keywords="restart later reboot finish">
+<p>When the update is installed, Update says a restart is required.</p>
+<ul>
+  <li><b>Restart Now</b> asks you to confirm: open apps will quit, so save
+  your work first. Then the computer restarts into the new version.</li>
+  <li><b>Later</b> leaves it for now. You keep using the version you had
+  until you restart; Update shows <b>Restart…</b> whenever you open it,
+  until you do.</li>
+</ul>
+
+<p>After the restart, Update says <b>Updated successfully</b>.</p>
+
+<p>If Update can't restart the computer itself, it says <b>Restart your
+computer to finish updating</b>. The update is installed: log out, then
+click <b>Restart</b> in the login window.</p>
+</chapter>
+
+<chapter id="versions" name="Installed Versions" keywords="installed versions boot environment go back earlier remove keep restart into">
+<p>On computers where every update goes into a new copy of the system,
+<b>Installed Versions…</b> lists the versions of NextBSD on the computer,
+newest first, with the space each one takes. Your accounts, files and
+settings are the same in all of them; only apps and system files
+differ.</p>
+
+<aside>
+  <tip>If something goes wrong after an update, restart into the version
+  you had before.</tip>
+  <related>
+    <ref id="restarting">Restarting after an update</ref>
+  </related>
+</aside>
+
+<ul>
+  <li><b>Running</b> marks the version you're using, and <b>Starts
+  next</b> the one the computer starts the next time.</li>
+  <li><b>Restart Into…</b> restarts the computer into that version. The
+  one you're using stays installed, and you can come back to it the same
+  way.</li>
+  <li><b>Remove…</b> removes a version to free its space. You can't go
+  back to it afterwards. The running version and the one that starts next
+  can't be removed.</li>
+  <li><b>Keep the … most recent versions</b> says how many an update keeps
+  (2, 3, 5 or 10; 3 unless you change it). Older ones are removed after an
+  update.</li>
+</ul>
+
+<p>Each of these needs an administrator's approval. <b>Done</b> goes back
+to the update.</p>
+</chapter>
+
+<chapter id="trouble" name="If something doesn't work" keywords="problem error failed internet download stopped try again retry">
+<table>
+  <tr><th>What it says</th><th>What to do</th></tr>
+  <tr><td>Can't check for updates</td><td>Update couldn't reach the package repository. Check your Wi-Fi or Ethernet connection, then click <b>Try Again</b>. Nothing was changed.</td></tr>
+  <tr><td>The download stopped</td><td>The connection was lost. What was downloaded is kept, so <b>Retry</b> continues where it stopped. Nothing was installed.</td></tr>
+  <tr><td>The update couldn't be installed</td><td>Click <b>Try Again…</b>. The window says whether your system was changed.</td></tr>
+  <tr><td>Restart your computer to finish updating</td><td>Log out, then click <b>Restart</b> in the login window.</td></tr>
+</table>
+
+<h2>If the install stopped</h2>
+<ul>
+  <li><b>Your system was not changed:</b> you're still using the version
+  you had, exactly as before. With Installed Versions, Update removes the
+  incomplete copy itself.</li>
+  <li><b>NextBSD is only partly updated:</b> the update stopped while
+  installing over the running system, and can't be undone. Click <b>Try
+  Again…</b> to finish it. Until then, some apps may not work
+  correctly.</li>
+</ul>
+
+<h2>Other problems</h2>
+<ul>
+  <li>If Update shows a warning instead of your version, it can't reach
+  the settings helper that does its work. The message says why; click
+  <b>Try Again</b>.</li>
+  <li>If the administrator's approval is cancelled, nothing is
+  installed, restarted or removed.</li>
+</ul>
+</chapter>
+</document>
