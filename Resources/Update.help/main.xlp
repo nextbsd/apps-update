@@ -122,7 +122,7 @@ to the update.</p>
 <chapter id="trouble" name="If something doesn't work" keywords="problem error failed internet download stopped try again retry">
 <table>
   <tr><th>What it says</th><th>What to do</th></tr>
-  <tr><td>Can't check for updates</td><td>Update couldn't reach the package repository. Check your Wi-Fi or Ethernet connection, then click <b>Try Again</b>. Nothing was changed.</td></tr>
+  <tr><td>Can't check for updates</td><td>Update couldn't reach the package repository. Check your WLAN or Ethernet connection, then click <b>Try Again</b>. Nothing was changed.</td></tr>
   <tr><td>The download stopped</td><td>The connection was lost. What was downloaded is kept, so <b>Retry</b> continues where it stopped. Nothing was installed.</td></tr>
   <tr><td>The update couldn't be installed</td><td>Click <b>Try Again…</b>. The window says whether your system was changed.</td></tr>
   <tr><td>Restart your computer to finish updating</td><td>Log out, then click <b>Restart</b> in the login window.</td></tr>

@@ -478,7 +478,7 @@ UPReadVersions (void)
       y = [self addCallout:UPCalloutError
                       text:@"Your computer doesn’t seem to be connected to "
                            @"the internet."
-                    detail:@"Check your Wi-Fi or Ethernet connection, then "
+                    detail:@"Check your WLAN or Ethernet connection, then "
                            @"try again. Nothing was changed."
                       bold:NO
                         at:y];
