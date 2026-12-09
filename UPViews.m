@@ -207,22 +207,23 @@ UPStroke (NSBezierPath *p, NSAffineTransform *t, NSColor *color,
 {
   UPCalloutView *view;
   NSTextField *first, *second = nil;
-  CGFloat textX = 12 + 18 + 10, textW = width - textX - 12, height;
+  CGFloat textX = UPBoxInset + 18 + UPLabelGap;
+  CGFloat textW = width - textX - UPBoxInset, height;
 
   first = UPLabel (text, bold ? [NSFont boldSystemFontOfSize:13]
                               : [NSFont systemFontOfSize:13], textW);
-  height = 9 + NSHeight ([first frame]);
+  height = UPBoxInset + NSHeight ([first frame]);
   if (detail != nil)
     {
       second = UPLabel (detail, [NSFont systemFontOfSize:11], textW);
       [second setTextColor:UPSecondaryColor ()];
       height += 3 + NSHeight ([second frame]);
     }
-  height += 9;
+  height += UPBoxInset;
   view = AUTORELEASE ([[self alloc]
                         initWithFrame:NSMakeRect (0, 0, width, height)]);
   view->_kind = kind;
-  [first setFrameOrigin:NSMakePoint (textX, 9)];
+  [first setFrameOrigin:NSMakePoint (textX, UPBoxInset)];
   [view addSubview:first];
   if (second != nil)
     {
@@ -255,7 +256,7 @@ UPStroke (NSBezierPath *p, NSAffineTransform *t, NSColor *color,
   NSRectFill (NSMakeRect (NSWidth (b) - 1, 0, 1, NSHeight (b)));
 
   /* The symbol, 18 points, in the mockup's 24-unit box. */
-  t = UPBox (NSMakeRect (12, 9, 18, 18), 24);
+  t = UPBox (NSMakeRect (UPBoxInset, UPBoxInset, 18, 18), 24);
   ink = _kind == UPCalloutError ? UPColor (0xff6b6b)
     : _kind == UPCalloutOK ? UPColor (0x6fd38a) : UPColor (0x5fb4ff);
   p = [NSBezierPath bezierPathWithOvalInRect:NSMakeRect (3, 3, 18, 18)];

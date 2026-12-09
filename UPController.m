@@ -16,13 +16,14 @@
 static NSString *const UPCheckRight = @"org.nextbsd.settings.update.check";
 static NSString *const UPInstallRight = @"org.nextbsd.settings.update";
 
-/* The mockup's measures: a 520-point window, 22 points in, the icon 64
- * points with 18 to the text. */
+/* A 520-point window laid out as an alert (AppearanceMetrics,
+ * nextbsd/nextbsd#871): 24 points in, the 64-point icon 24 from the top,
+ * the text 16 beyond it. */
 static const CGFloat UPWindowWidth = 520;
-static const CGFloat UPMarginX = 22;
-static const CGFloat UPMarginTop = 20;
-static const CGFloat UPMarginBottom = 22;
-static const CGFloat UPTextX = 22 + 64 + 18;
+static const CGFloat UPMarginX = UPSideMargin;
+static const CGFloat UPMarginTop = UPIconTop;
+static const CGFloat UPMarginBottom = UPBottomMargin;
+static const CGFloat UPTextX = UPTextLeft;
 static const NSTimeInterval UPPollInterval = 0.5;
 
 /* "561.2 MB", "1.07 GB": decimal, as the mockup. */
@@ -749,7 +750,7 @@ UPReadVersions (void)
       [content addSubview:label];
       y = NSMaxY ([label frame]);
     }
-  return MAX (y, UPMarginTop + 64);
+  return MAX (y, UPMarginTop + UPIconSide);
 }
 
 /* "Download 561.2 MB", the mockup's chip. */
@@ -765,7 +766,7 @@ UPReadVersions (void)
   [chip setBordered:YES];
   [chip sizeToFit];
   f = [chip frame];
-  f.origin = NSMakePoint (UPTextX, y + 10);
+  f.origin = NSMakePoint (UPTextX, y + UPLabelGap);
   f.size.width += 8;
   [chip setFrame:f];
   [content addSubview:chip];
@@ -779,8 +780,8 @@ UPReadVersions (void)
   CGFloat width = UPWindowWidth - UPTextX - UPMarginX;
 
   bar = AUTORELEASE ([[NSProgressIndicator alloc]
-                       initWithFrame:NSMakeRect (UPTextX, y + 14, width,
-                                                 14)]);
+                       initWithFrame:NSMakeRect (UPTextX, y + UPStackGap,
+                                                 width, 14)]);
   [bar setIndeterminate:indeterminate];
   [bar setMinValue:0];
   [bar setMaxValue:1];
@@ -793,13 +794,13 @@ UPReadVersions (void)
     }
   progressText = UPLabel (@" ", [NSFont systemFontOfSize:11], width - 110);
   [progressText setTextColor:UPSecondaryColor ()];
-  [progressText setFrameOrigin:NSMakePoint (UPTextX, y + 6)];
+  [progressText setFrameOrigin:NSMakePoint (UPTextX, y + UPLabelGap)];
   [content addSubview:progressText];
   progressRight = UPLabel (@" ", [NSFont systemFontOfSize:11], 100);
   [progressRight setTextColor:UPSecondaryColor ()];
   [progressRight setAlignment:NSRightTextAlignment];
   [progressRight setFrameOrigin:NSMakePoint (UPWindowWidth - UPMarginX - 100,
-                                             y + 6)];
+                                             y + UPLabelGap)];
   [content addSubview:progressRight];
   return NSMaxY ([progressText frame]);
 }
@@ -813,11 +814,11 @@ UPReadVersions (void)
 
   while ((b = [e nextObject]) != nil)
     {
-      [b setFrameOrigin:NSMakePoint (x, y + 14)];
+      [b setFrameOrigin:NSMakePoint (x, y + UPGroupGap)];
       [content addSubview:b];
-      x = NSMaxX ([b frame]) + 12;
+      x = NSMaxX ([b frame]) + UPButtonGap;
     }
-  return y + 14 + 24;
+  return y + UPGroupGap + UPButtonHeight;
 }
 
 - (CGFloat)addCallout:(UPCalloutKind)kind text:(NSString *)text
@@ -830,7 +831,7 @@ UPReadVersions (void)
                                         bold:bold
                                        width:UPWindowWidth - 2 * UPMarginX];
 
-  [callout setFrameOrigin:NSMakePoint (UPMarginX, y + 16)];
+  [callout setFrameOrigin:NSMakePoint (UPMarginX, y + UPGroupGap)];
   [content addSubview:callout];
   return NSMaxY ([callout frame]);
 }
@@ -839,7 +840,8 @@ UPReadVersions (void)
              primary:(BOOL)primary
 {
   NSButton *b = AUTORELEASE ([[NSButton alloc]
-                               initWithFrame:NSMakeRect (0, 0, 100, 24)]);
+                               initWithFrame:NSMakeRect (0, 0, UPButtonMinWidth,
+                                                         UPButtonHeight)]);
   NSRect f;
 
   [b setTitle:title];
@@ -847,8 +849,8 @@ UPReadVersions (void)
   [b setAction:action];
   [b sizeToFit];
   f = [b frame];
-  f.size.width = MAX (NSWidth (f) + 24, 90);
-  f.size.height = 24;
+  f.size.width = MAX (NSWidth (f) + 24, UPButtonMinWidth);
+  f.size.height = UPButtonHeight;
   [b setFrame:f];
   if (primary)
     {
@@ -1190,7 +1192,7 @@ UPReadVersions (void)
   NSArray *choices = [NSArray arrayWithObjects:@"2", @"3", @"5", @"10", nil];
   NSString *k = [NSString stringWithFormat:@"%d", keep];
 
-  y += 12;
+  y += UPGroupGap;
   if (count == 0)
     {
       label = UPLabel (@"Update couldn’t list the installed versions.",
@@ -1236,7 +1238,7 @@ UPReadVersions (void)
           x -= NSWidth ([b frame]);
           [b setFrameOrigin:NSMakePoint (x, y)];
           [content addSubview:b];
-          x -= 8;
+          x -= UPButtonGap;
         }
       if (!running)
         {
@@ -1247,17 +1249,19 @@ UPReadVersions (void)
           [b setFrameOrigin:NSMakePoint (x, y)];
           [content addSubview:b];
         }
-      y = MAX (bottom, y + 24) + 10;
+      y = MAX (bottom, y + UPButtonHeight) + UPStackGap;
     }
 
-  y += 6;
+  /* The rows end UPStackGap down; the setting is a group of its own. */
+  y += UPGroupGap - UPStackGap;
   label = UPLabel (@"Keep the", [NSFont systemFontOfSize:13], 80);
   [label sizeToFit];
-  [label setFrameOrigin:NSMakePoint (UPMarginX, y + 3)];
+  [label setFrameOrigin:NSMakePoint (UPMarginX, y + 2)];
   [content addSubview:label];
   popup = AUTORELEASE ([[NSPopUpButton alloc]
-                         initWithFrame:NSMakeRect (NSMaxX ([label frame]) + 6,
-                                                   y, 60, 24)
+                         initWithFrame:NSMakeRect (NSMaxX ([label frame])
+                                                   + UPLabelGap,
+                                                   y, 60, UPFieldHeight)
                              pullsDown:NO]);
   [popup addItemsWithTitles:choices];
   if (![choices containsObject:k])
@@ -1268,10 +1272,11 @@ UPReadVersions (void)
   [content addSubview:popup];
   label = UPLabel (@"most recent versions. Older ones are removed after "
                    @"an update.", [NSFont systemFontOfSize:13],
-                   right - NSMaxX ([popup frame]) - 8);
-  [label setFrameOrigin:NSMakePoint (NSMaxX ([popup frame]) + 8, y + 3)];
+                   right - NSMaxX ([popup frame]) - UPLabelGap);
+  [label setFrameOrigin:NSMakePoint (NSMaxX ([popup frame]) + UPLabelGap,
+                                     y + 2)];
   [content addSubview:label];
-  return MAX (NSMaxY ([label frame]), y + 24);
+  return MAX (NSMaxY ([label frame]), y + UPFieldHeight);
 }
 
 /* The running version's name, for the sheets. */
