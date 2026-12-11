@@ -849,7 +849,10 @@ UPReadVersions (void)
   [b setAction:action];
   [b sizeToFit];
   f = [b frame];
-  f.size.width = MAX (NSWidth (f) + 24, UPButtonMinWidth);
+  /* The theme already makes a short title's button the least width
+     (nextbsd/nextbsd#871): only a longer one needs the room. */
+  f.size.width = NSWidth (f) > UPButtonMinWidth ? NSWidth (f) + 24
+                                                : UPButtonMinWidth;
   f.size.height = UPButtonHeight;
   [b setFrame:f];
   if (primary)
