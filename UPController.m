@@ -195,7 +195,20 @@ UPReadVersions (void)
   return [list sortedArrayUsingFunction:UPCompareVersions context:NULL];
 }
 
+#define UPChannelTool @"/usr/libexec/nextbsd/update-channels"
+
+/* "beta" is shown as "Beta". */
+static NSString *
+UPChannelTitle (NSString *name)
+{
+  return [name capitalizedString];
+}
+
 @interface UPController (Private)
+- (void)readChannels;
+- (void)channelsRead:(NSNotification *)note;
+- (CGFloat)addChannelAt:(CGFloat)y;
+- (void)channelChanged:(id)sender;
 - (NSString *)updateName:(BOOL)capital;
 - (void)buildMenu;
 - (void)setPhase:(UPPhase)p;
@@ -255,6 +268,10 @@ UPReadVersions (void)
   RELEASE (line);
   RELEASE (versions);
   RELEASE (pendingVersion);
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  RELEASE (channels);
+  RELEASE (channel);
+  RELEASE (channelReader);
   [super dealloc];
 }
 
@@ -306,6 +323,7 @@ UPReadVersions (void)
     phase = UPPhaseUnavailable;
   [self layout];
   [window makeKeyAndOrderFront:self];
+  [self readChannels];
   if (phase == UPPhaseChecking || phase == UPPhaseDownloading
       || phase == UPPhaseInstalling)
     [self startPolling];
@@ -423,6 +441,7 @@ UPReadVersions (void)
                          sub:justUpdated ? @"Updated successfully."
                              : noUpdates ? @"No updates available." : nil
                        badge:justUpdated ? UPBadgeOK : UPBadgeNone];
+      y = [self addChannelAt:y];
       y = [self addButtons:
                   bootenvs
                   ? [NSArray arrayWithObjects:
@@ -487,7 +506,15 @@ UPReadVersions (void)
 
     case UPPhaseAvailable:
       y = [self addHeadTitle:[self updateName:YES]
-                         sub:[NSString stringWithFormat:
+                         sub:[available length] > 0 && installed != nil
+                             && [available compare:installed
+                                           options:NSNumericSearch]
+                                == NSOrderedAscending
+                             ? [NSString stringWithFormat:
+                                  @"The %@ channel has this earlier version. "
+                                  @"You have NextBSD %@.",
+                                  UPChannelTitle (channel), have]
+                             : [NSString stringWithFormat:
                                 @"An update for NextBSD is available. You "
                                 @"have NextBSD %@.", have]
                        badge:UPBadgeNone];
@@ -1164,6 +1191,132 @@ UPReadVersions (void)
       deferred = YES;
       [self setPhase:UPPhaseRestart];
     }
+}
+
+/* ---- the channel ---- */
+
+/* Ask which channels there are. It asks the network, so it runs on its own
+ * and the answer comes to channelsRead:. */
+- (void)readChannels
+{
+  NSTask *task;
+  NSPipe *pipe;
+
+  if (channelReader != nil)
+    return;
+  task = AUTORELEASE ([[NSTask alloc] init]);
+  pipe = [NSPipe pipe];
+  [task setLaunchPath:UPChannelTool];
+  [task setArguments:[NSArray array]];
+  [task setStandardOutput:pipe];
+  [task setCurrentDirectoryPath:@"/"];
+  NS_DURING
+    [task launch];
+  NS_HANDLER
+    return;
+  NS_ENDHANDLER
+  channelReader = RETAIN ([pipe fileHandleForReading]);
+  [[NSNotificationCenter defaultCenter]
+    addObserver:self
+       selector:@selector (channelsRead:)
+           name:NSFileHandleReadToEndOfFileCompletionNotification
+         object:channelReader];
+  [channelReader readToEndOfFileInBackgroundAndNotify];
+}
+
+- (void)channelsRead:(NSNotification *)note
+{
+  NSData *data = [[note userInfo]
+                   objectForKey:NSFileHandleNotificationDataItem];
+  NSString *out = AUTORELEASE ([[NSString alloc]
+                                 initWithData:data
+                                     encoding:NSUTF8StringEncoding]);
+  NSEnumerator *e = [[out componentsSeparatedByString:@"\n"]
+                      objectEnumerator];
+  NSMutableArray *names = [NSMutableArray array];
+  NSString *l, *current = nil;
+
+  [[NSNotificationCenter defaultCenter]
+    removeObserver:self
+              name:NSFileHandleReadToEndOfFileCompletionNotification
+            object:channelReader];
+  DESTROY (channelReader);
+  while ((l = [e nextObject]) != nil)
+    {
+      NSArray *f = [l componentsSeparatedByString:@"\t"];
+
+      if ([f count] < 3)
+        continue;
+      [names addObject:[f objectAtIndex:0]];
+      if ([[f objectAtIndex:1] isEqualToString:@"current"])
+        current = [f objectAtIndex:0];
+    }
+  ASSIGN (channel, current);
+  ASSIGN (channels, current != nil ? names : nil);
+  if (phase == UPPhaseStart && !showingVersions)
+    [self layout];
+}
+
+/* "Update channel:" and the channels there are. Nothing until they are
+ * known. */
+- (CGFloat)addChannelAt:(CGFloat)y
+{
+  NSPopUpButton *popup;
+  NSTextField *label;
+  NSEnumerator *e = [channels objectEnumerator];
+  NSString *name;
+
+  if (channels == nil)
+    return y;
+  y += UPGroupGap;
+  label = UPLabel (@"Update channel:", [NSFont systemFontOfSize:13], 160);
+  [label sizeToFit];
+  [label setFrameOrigin:NSMakePoint (UPTextX, y + 2)];
+  [content addSubview:label];
+  popup = AUTORELEASE ([[NSPopUpButton alloc]
+                         initWithFrame:NSMakeRect (NSMaxX ([label frame])
+                                                   + UPLabelGap,
+                                                   y, 140, UPFieldHeight)
+                             pullsDown:NO]);
+  while ((name = [e nextObject]) != nil)
+    {
+      [popup addItemWithTitle:UPChannelTitle (name)];
+      [[popup lastItem] setRepresentedObject:name];
+    }
+  [popup selectItemWithTitle:UPChannelTitle (channel)];
+  [popup setTarget:self];
+  [popup setAction:@selector (channelChanged:)];
+  [content addSubview:popup];
+  return y + UPFieldHeight;
+}
+
+- (void)channelChanged:(id)sender
+{
+  NSString *name = [[sender selectedItem] representedObject];
+  int rc;
+
+  if (name == nil || [name isEqualToString:channel])
+    return;
+  if (![NBAuthorizationPanel obtainAuthorization:installAuth
+                                          reason:@"change the update channel"
+                                       forWindow:window])
+    {
+      [sender selectItemWithTitle:UPChannelTitle (channel)];
+      return;
+    }
+  rc = [NBSettingsHelper setUpdateChannel:name authorization:installAuth];
+  if (rc != NBAuthorizationOK)
+    {
+      [sender selectItemWithTitle:UPChannelTitle (channel)];
+      [self refused:rc];
+      return;
+    }
+  ASSIGN (channel, name);
+  noUpdates = justUpdated = NO;
+  /* After the menu has closed: the check lays the window out afresh. */
+  [self performSelector:@selector (checkForUpdates:)
+             withObject:nil
+             afterDelay:0];
 }
 
 /* ---- Installed Versions ---- */

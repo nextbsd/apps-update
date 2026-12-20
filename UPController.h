@@ -28,6 +28,11 @@
  * (nextbsd/nextbsd#703); Installed Versions lists them, restarts into one
  * or removes one, and sets how many an update keeps.
  *
+ * The start has the update channel (nextbsd/nextbsd#799): the one this
+ * computer follows and every other with a catalogue for its architecture,
+ * so a new one shows up the day it is published. Choosing one asks for an
+ * administrator, then checks that channel for its version.
+ *
  * The work is SettingsHelper's (nextbsd-userland src/SettingsHelper,
  * sh_update.c): Update never runs pkg itself. Check, download and
  * install start a job there and return; while one runs Update asks for
@@ -80,6 +85,11 @@ typedef enum
   NSArray *versions;		/* bectl list, newest first */
   int keep;			/* versions an update keeps */
   NSString *pendingVersion;	/* the one a sheet asks about */
+  NSArray *channels;		/* names to offer, the current one among
+				   them; nil until known, or if the person
+				   has a repository config of their own */
+  NSString *channel;		/* the one this computer follows */
+  NSFileHandle *channelReader;	/* update-channels' answer, coming */
 
   /* The download's rate, smoothed. */
   NSTimeInterval rateAt;
