@@ -27,8 +27,8 @@ E45).
   environment named after its version, and the system you're using isn't
   touched until you restart. Installed Versions lists them: Restart Into…
   an earlier one, Remove… one, and how many an update keeps (3 unless you
-  change it). See the wiki's
-  [Updates and Boot Environments](https://github.com/nextbsd/nextbsd/wiki/Updates-and-Boot-Environments)
+  change it). See
+  [Updates and Boot Environments](https://www.nextbsd.org/documentation/27.0/updates-and-boot-environments.html)
   ([nextbsd/nextbsd#703](https://github.com/nextbsd/nextbsd/issues/703)).
 
 Not now: automatic or scheduled updates.
