@@ -18,6 +18,8 @@ include $(GNUSTEP_MAKEFILES)/common.make
 NBSETTINGS ?= ../apps-settings/Frameworks/NBSettings
 
 APP_NAME = Update
+Update_LANGUAGES = English Japanese
+Update_LOCALIZED_RESOURCE_FILES = Localizable.strings
 Update_OBJC_FILES = main.m UPController.m UPViews.m
 Update_HEADER_FILES = UPController.h UPViews.h
 Update_RESOURCE_FILES = Resources/Update.png Resources/Update.help
