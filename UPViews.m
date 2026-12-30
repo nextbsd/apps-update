@@ -44,10 +44,18 @@ UPTextHeight (NSString *text, NSFont *font, CGFloat width)
       if (x > 0 && x + space + w > width)
         {
           lines++;
-          x = w;
+          x = 0;
         }
-      else
-        x += (x > 0 ? space : 0) + w;
+      else if (x > 0)
+        x += space;
+      /* Text without spaces (Japanese) wraps between characters. */
+      while (x + w > width && x + w > 0 && w > width)
+        {
+          w -= width - x;
+          x = 0;
+          lines++;
+        }
+      x += w;
     }
   return ceil (lines * [font defaultLineHeightForFont]) + 2;
 }

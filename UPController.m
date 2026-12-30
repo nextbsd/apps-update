@@ -33,8 +33,8 @@ UPSize (long long bytes)
   double mb = bytes / 1e6;
 
   if (mb >= 1000)
-    return [NSString stringWithFormat:@"%.2f GB", mb / 1000];
-  return [NSString stringWithFormat:@"%.1f MB", mb];
+    return [NSString stringWithFormat:NSLocalizedString(@"%.2f GB", nil), mb / 1000];
+  return [NSString stringWithFormat:NSLocalizedString(@"%.1f MB", nil), mb];
 }
 
 static NSString *
@@ -43,15 +43,15 @@ UPRemaining (double seconds)
   long minutes;
 
   if (!isfinite (seconds) || seconds <= 0)
-    return @"Calculating time remaining…";
+    return NSLocalizedString(@"Calculating time remaining…", nil);
   if (seconds < 10)
-    return @"a few seconds remaining";
+    return NSLocalizedString(@"a few seconds remaining", nil);
   if (seconds < 60)
-    return [NSString stringWithFormat:@"about %d seconds remaining",
+    return [NSString stringWithFormat:NSLocalizedString(@"about %d seconds remaining", nil),
                      (int) ceil (seconds / 5) * 5];
   minutes = lround (seconds / 60);
-  return [NSString stringWithFormat:@"about %ld minute%@ remaining", minutes,
-                   minutes > 1 ? @"s" : @""];
+  return [NSString stringWithFormat:minutes > 1 ? NSLocalizedString(@"about %ld minutes remaining", nil)
+                                                : NSLocalizedString(@"about %ld minute remaining", nil), minutes];
 }
 
 /* The installed NextBSD, as sw_vers says it: SystemVersion.plist's
@@ -124,9 +124,9 @@ static NSString *
 UPVersionTitle (NSString *name)
 {
   if (UPBuildNamed (name))
-    return [@"NextBSD " stringByAppendingString:name];
+    return [NSLocalizedString(@"NextBSD ", nil) stringByAppendingString:name];
   if ([name hasPrefix:@"NextBSD-"])
-    return [@"NextBSD " stringByAppendingString:[name substringFromIndex:8]];
+    return [NSLocalizedString(@"NextBSD ", nil) stringByAppendingString:[name substringFromIndex:8]];
   if ([name isEqualToString:@"default"])
     return @"NextBSD";
   return name;
@@ -296,7 +296,7 @@ UPChannelTitle (NSString *name)
                           | NSMiniaturizableWindowMask
                   backing:NSBackingStoreBuffered
                     defer:NO];
-  [window setTitle:@"Update"];
+  [window setTitle:NSLocalizedString(@"Update", nil)];
   [window setReleasedWhenClosed:NO];
   [window setFrameAutosaveName:@"Update"];
 
@@ -364,27 +364,27 @@ UPChannelTitle (NSString *name)
 - (NSString *)updateName:(BOOL)capital
 {
   if ([available length] > 0)
-    return [@"NextBSD " stringByAppendingString:available];
-  return capital ? @"The NextBSD update" : @"the NextBSD update";
+    return [NSLocalizedString(@"NextBSD ", nil) stringByAppendingString:available];
+  return capital ? NSLocalizedString(@"The NextBSD update", nil) : NSLocalizedString(@"the NextBSD update", nil);
 }
 
 - (void)buildMenu
 {
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Update"]);
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Update", nil)]);
 
-  [menu addItemWithTitle:@"About Update"
+  [menu addItemWithTitle:NSLocalizedString(@"About Update", nil)
                   action:@selector (orderFrontStandardAboutPanel:)
            keyEquivalent:@""];
-  [[menu addItemWithTitle:@"Check for Updates"
+  [[menu addItemWithTitle:NSLocalizedString(@"Check for Updates", nil)
                    action:@selector (checkForUpdates:)
             keyEquivalent:@""] setTarget:self];
-  [[menu addItemWithTitle:@"Installed Versions…"
+  [[menu addItemWithTitle:NSLocalizedString(@"Installed Versions…", nil)
                    action:@selector (showVersions:)
             keyEquivalent:@""] setTarget:self];
-  [menu addItemWithTitle:@"Close" action:@selector (performClose:)
+  [menu addItemWithTitle:NSLocalizedString(@"Close", nil) action:@selector (performClose:)
            keyEquivalent:@"w"];
-  [menu addItemWithTitle:@"Hide" action:@selector (hide:) keyEquivalent:@"h"];
-  [menu addItemWithTitle:@"Quit" action:@selector (terminate:)
+  [menu addItemWithTitle:NSLocalizedString(@"Hide", nil) action:@selector (hide:) keyEquivalent:@"h"];
+  [menu addItemWithTitle:NSLocalizedString(@"Quit", nil) action:@selector (terminate:)
            keyEquivalent:@"q"];
   [NSApp setMainMenu:menu];
 }
@@ -420,15 +420,15 @@ UPChannelTitle (NSString *name)
    * underneath until Done. */
   if (showingVersions)
     {
-      y = [self addHeadTitle:@"Installed Versions"
-                         sub:@"Go back to an earlier version of NextBSD. "
+      y = [self addHeadTitle:NSLocalizedString(@"Installed Versions", nil)
+                         sub:NSLocalizedString(@"Go back to an earlier version of NextBSD. "
                              @"Your accounts, files and settings are the "
-                             @"same in all of them."
+                             @"same in all of them.", nil)
                        badge:UPBadgeNone];
       y = [self addVersionsAt:y];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Done"
+                             [self button:NSLocalizedString(@"Done", nil)
                                    action:@selector (hideVersions:)
                                   primary:YES]]
                         at:y];
@@ -437,22 +437,22 @@ UPChannelTitle (NSString *name)
     {
     case UPPhaseStart:
       /* Update says nothing about being current until it has checked. */
-      y = [self addHeadTitle:[@"NextBSD " stringByAppendingString:have]
-                         sub:justUpdated ? @"Updated successfully."
-                             : noUpdates ? @"No updates available." : nil
+      y = [self addHeadTitle:[NSLocalizedString(@"NextBSD ", nil) stringByAppendingString:have]
+                         sub:justUpdated ? NSLocalizedString(@"Updated successfully.", nil)
+                             : noUpdates ? NSLocalizedString(@"No updates available.", nil) : nil
                        badge:justUpdated ? UPBadgeOK : UPBadgeNone];
       y = [self addChannelAt:y];
       y = [self addButtons:
                   bootenvs
                   ? [NSArray arrayWithObjects:
-                               [self button:@"Check for Updates"
+                               [self button:NSLocalizedString(@"Check for Updates", nil)
                                      action:@selector (checkForUpdates:)
                                     primary:YES],
-                               [self button:@"Installed Versions…"
+                               [self button:NSLocalizedString(@"Installed Versions…", nil)
                                      action:@selector (showVersions:)
                                     primary:NO], nil]
                   : [NSArray arrayWithObject:
-                               [self button:@"Check for Updates"
+                               [self button:NSLocalizedString(@"Check for Updates", nil)
                                      action:@selector (checkForUpdates:)
                                     primary:YES]]
                         at:y];
@@ -464,42 +464,42 @@ UPChannelTitle (NSString *name)
                        badge:UPBadgeWarning];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Try Again"
+                             [self button:NSLocalizedString(@"Try Again", nil)
                                    action:@selector (checkForUpdates:)
                                   primary:YES]]
                         at:y];
       break;
 
     case UPPhaseChecking:
-      y = [self addHeadTitle:@"Checking for updates…"
-                         sub:@"Asking the NextBSD package repository "
-                             @"what’s new."
+      y = [self addHeadTitle:NSLocalizedString(@"Checking for updates…", nil)
+                         sub:NSLocalizedString(@"Asking the NextBSD package repository "
+                             @"what’s new.", nil)
                        badge:UPBadgeNone];
       y = [self addBarAt:y indeterminate:YES];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Stop"
+                             [self button:NSLocalizedString(@"Stop", nil)
                                    action:@selector (stopCheck:)
                                   primary:NO]]
                         at:y];
       break;
 
     case UPPhaseCheckFailed:
-      y = [self addHeadTitle:@"Can’t check for updates"
-                         sub:@"Update couldn’t reach the NextBSD package "
-                             @"repository."
+      y = [self addHeadTitle:NSLocalizedString(@"Can’t check for updates", nil)
+                         sub:NSLocalizedString(@"Update couldn’t reach the NextBSD package "
+                             @"repository.", nil)
                        badge:UPBadgeWarning];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Try Again"
+                             [self button:NSLocalizedString(@"Try Again", nil)
                                    action:@selector (checkForUpdates:)
                                   primary:YES]]
                         at:y];
       y = [self addCallout:UPCalloutError
-                      text:@"Your computer doesn’t seem to be connected to "
-                           @"the internet."
-                    detail:@"Check your WLAN or Ethernet connection, then "
-                           @"try again. Nothing was changed."
+                      text:NSLocalizedString(@"Your computer doesn’t seem to be connected to "
+                           @"the internet.", nil)
+                    detail:NSLocalizedString(@"Check your WLAN or Ethernet connection, then "
+                           @"try again. Nothing was changed.", nil)
                       bold:NO
                         at:y];
       break;
@@ -511,17 +511,17 @@ UPChannelTitle (NSString *name)
                                            options:NSNumericSearch]
                                 == NSOrderedAscending
                              ? [NSString stringWithFormat:
-                                  @"The %@ channel has this earlier version. "
-                                  @"You have NextBSD %@.",
+                                  NSLocalizedString(@"The %@ channel has this earlier version. "
+                                  @"You have NextBSD %@.", nil),
                                   UPChannelTitle (channel), have]
                              : [NSString stringWithFormat:
-                                @"An update for NextBSD is available. You "
-                                @"have NextBSD %@.", have]
+                                NSLocalizedString(@"An update for NextBSD is available. You "
+                                @"have NextBSD %@.", nil), have]
                        badge:UPBadgeNone];
       y = [self addChipAt:y];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Download"
+                             [self button:NSLocalizedString(@"Download", nil)
                                    action:@selector (download:)
                                   primary:YES]]
                         at:y];
@@ -529,21 +529,21 @@ UPChannelTitle (NSString *name)
 
     case UPPhaseDownloading:
       y = [self addHeadTitle:[self updateName:YES]
-                         sub:@"Downloading. You can keep working."
+                         sub:NSLocalizedString(@"Downloading. You can keep working.", nil)
                        badge:UPBadgeNone];
       y = [self addBarAt:y indeterminate:NO];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Cancel"
+                             [self button:NSLocalizedString(@"Cancel", nil)
                                    action:@selector (cancelDownload:)
                                   primary:NO]]
                         at:y];
       break;
 
     case UPPhaseDownloadFailed:
-      y = [self addHeadTitle:@"The download stopped"
+      y = [self addHeadTitle:NSLocalizedString(@"The download stopped", nil)
                          sub:[NSString stringWithFormat:
-                                @"%@ · %@ of %@ downloaded",
+                                NSLocalizedString(@"%@ · %@ of %@ downloaded", nil),
                                 [self updateName:YES],
                                 UPSize (done), UPSize (total)]
                        badge:UPBadgeWarning];
@@ -553,33 +553,33 @@ UPChannelTitle (NSString *name)
       progressText = progressRight = nil;
       y = [self addButtons:
                   [NSArray arrayWithObjects:
-                             [self button:@"Cancel"
+                             [self button:NSLocalizedString(@"Cancel", nil)
                                    action:@selector (cancelDownload:)
                                   primary:NO],
-                             [self button:@"Retry"
+                             [self button:NSLocalizedString(@"Retry", nil)
                                    action:@selector (download:)
                                   primary:YES], nil]
                         at:y];
       y = [self addCallout:UPCalloutError
-                      text:@"The connection to the package repository was "
-                           @"lost."
-                    detail:@"What was downloaded is kept, so Retry "
+                      text:NSLocalizedString(@"The connection to the package repository was "
+                           @"lost.", nil)
+                    detail:NSLocalizedString(@"What was downloaded is kept, so Retry "
                            @"continues where it stopped. Nothing was "
-                           @"installed."
+                           @"installed.", nil)
                       bold:NO
                         at:y];
       break;
 
     case UPPhaseReady:
       y = [self addHeadTitle:[NSString stringWithFormat:
-                                         @"%@ is ready to install",
+                                         NSLocalizedString(@"%@ is ready to install", nil),
                                          [self updateName:YES]]
-                         sub:@"Installing takes a few minutes. Your "
-                             @"computer needs to restart when it’s done."
+                         sub:NSLocalizedString(@"Installing takes a few minutes. Your "
+                             @"computer needs to restart when it’s done.", nil)
                        badge:UPBadgeNone];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Install Now…"
+                             [self button:NSLocalizedString(@"Install Now…", nil)
                                    action:@selector (install:)
                                   primary:YES]]
                         at:y];
@@ -587,54 +587,54 @@ UPChannelTitle (NSString *name)
 
     case UPPhaseInstalling:
       y = [self addHeadTitle:[NSString stringWithFormat:
-                                         @"Installing %@…",
+                                         NSLocalizedString(@"Installing %@…", nil),
                                          [self updateName:NO]]
                          sub:bootenvs
-                             ? @"Installing into a new boot environment. "
+                             ? NSLocalizedString(@"Installing into a new boot environment. "
                                @"You can keep working; nothing changes "
-                               @"until you restart."
-                             : @"Installing over the running system. Don’t "
-                               @"turn off your computer."
+                               @"until you restart.", nil)
+                             : NSLocalizedString(@"Installing over the running system. Don’t "
+                               @"turn off your computer.", nil)
                        badge:UPBadgeNone];
       y = [self addBarAt:y indeterminate:NO];
       break;
 
     case UPPhaseInstallFailed:
-      y = [self addHeadTitle:@"The update couldn’t be installed"
+      y = [self addHeadTitle:NSLocalizedString(@"The update couldn’t be installed", nil)
                          sub:[self updateName:YES]
                        badge:UPBadgeWarning];
       y = [self addButtons:
                   [NSArray arrayWithObject:
-                             [self button:@"Try Again…"
+                             [self button:NSLocalizedString(@"Try Again…", nil)
                                    action:@selector (install:)
                                   primary:YES]]
                         at:y];
       if (bootenvs)
         y = [self addCallout:UPCalloutOK
-                        text:@"Your system was not changed."
+                        text:NSLocalizedString(@"Your system was not changed.", nil)
                       detail:[NSString stringWithFormat:
-                                @"Update stopped and removed the incomplete "
+                                NSLocalizedString(@"Update stopped and removed the incomplete "
                                 @"copy. You’re still using NextBSD %@, "
-                                @"exactly as before.",
+                                @"exactly as before.", nil),
                                 previous != nil ? previous : have]
                         bold:YES
                           at:y];
       else if (changed)
         y = [self addCallout:UPCalloutError
-                        text:@"NextBSD is only partly updated."
-                      detail:@"Update stopped while installing packages, "
+                        text:NSLocalizedString(@"NextBSD is only partly updated.", nil)
+                      detail:NSLocalizedString(@"Update stopped while installing packages, "
                              @"and without a backup they can’t be undone. "
                              @"Try again to finish the update. Until then, "
-                             @"some apps may not work correctly."
+                             @"some apps may not work correctly.", nil)
                         bold:YES
                           at:y];
       else
         y = [self addCallout:UPCalloutOK
-                        text:@"Your system was not changed."
+                        text:NSLocalizedString(@"Your system was not changed.", nil)
                       detail:[NSString stringWithFormat:
-                                @"Update stopped before installing "
+                                NSLocalizedString(@"Update stopped before installing "
                                 @"anything. You’re still using NextBSD %@, "
-                                @"exactly as before.",
+                                @"exactly as before.", nil),
                                 previous != nil ? previous : have]
                         bold:YES
                           at:y];
@@ -643,38 +643,38 @@ UPChannelTitle (NSString *name)
     case UPPhaseRestart:
       if (!deferred)
         {
-          y = [self addHeadTitle:@"Restart required"
+          y = [self addHeadTitle:NSLocalizedString(@"Restart required", nil)
                              sub:[NSString stringWithFormat:
-                                    @"%@ is installed. Restart your "
-                                    @"computer to start using it.",
+                                    NSLocalizedString(@"%@ is installed. Restart your "
+                                    @"computer to start using it.", nil),
                                     [self updateName:YES]]
                            badge:UPBadgeRestart];
           y = [self addButtons:
                       [NSArray arrayWithObjects:
-                                 [self button:@"Later"
+                                 [self button:NSLocalizedString(@"Later", nil)
                                        action:@selector (later:)
                                       primary:NO],
-                                 [self button:@"Restart Now"
+                                 [self button:NSLocalizedString(@"Restart Now", nil)
                                        action:@selector (restartNow:)
                                       primary:YES], nil]
                             at:y];
           if (bootenvs)
             y = [self addCallout:UPCalloutOK
                             text:[NSString stringWithFormat:
-                                    @"%@ is installed alongside the system "
-                                    @"you’re using, and starts next time.",
+                                    NSLocalizedString(@"%@ is installed alongside the system "
+                                    @"you’re using, and starts next time.", nil),
                                     [self updateName:YES]]
                           detail:[NSString stringWithFormat:
-                                    @"NextBSD %@ stays installed. If "
+                                    NSLocalizedString(@"NextBSD %@ stays installed. If "
                                     @"something goes wrong, go back to it "
-                                    @"in Installed Versions.",
+                                    @"in Installed Versions.", nil),
                                     previous != nil ? previous : have]
                             bold:NO
                               at:y];
           else
             y = [self addCallout:UPCalloutInfo
-                            text:@"Save your work in other apps before you "
-                                 @"restart."
+                            text:NSLocalizedString(@"Save your work in other apps before you "
+                                 @"restart.", nil)
                           detail:nil
                             bold:NO
                               at:y];
@@ -684,45 +684,45 @@ UPChannelTitle (NSString *name)
           /* Nothing in the session takes a restart request: the login
            * window's Restart button does it. No error: the update is
            * installed. */
-          y = [self addHeadTitle:@"Restart to finish updating"
-                             sub:@"Restart your computer to finish "
-                                 @"updating."
+          y = [self addHeadTitle:NSLocalizedString(@"Restart to finish updating", nil)
+                             sub:NSLocalizedString(@"Restart your computer to finish "
+                                 @"updating.", nil)
                            badge:UPBadgeRestart];
           y = [self addCallout:UPCalloutInfo
-                          text:@"Log out, then click Restart in the login "
-                               @"window."
+                          text:NSLocalizedString(@"Log out, then click Restart in the login "
+                               @"window.", nil)
                         detail:nil
                           bold:NO
                             at:y];
         }
       else
         {
-          y = [self addHeadTitle:@"Restart to finish updating"
+          y = [self addHeadTitle:NSLocalizedString(@"Restart to finish updating", nil)
                              sub:[NSString stringWithFormat:
-                                    @"%@ is installed. It starts the "
-                                    @"next time you restart.",
+                                    NSLocalizedString(@"%@ is installed. It starts the "
+                                    @"next time you restart.", nil),
                                     [self updateName:YES]]
                            badge:UPBadgeRestart];
           y = [self addButtons:
                       [NSArray arrayWithObject:
-                                 [self button:@"Restart…"
+                                 [self button:NSLocalizedString(@"Restart…", nil)
                                        action:@selector (confirmRestart:)
                                       primary:YES]]
                             at:y];
           y = [self addCallout:UPCalloutInfo
                           text:previous != nil
                                ? [NSString stringWithFormat:
-                                    @"You’re still using NextBSD %@ until "
-                                    @"you restart.", previous]
-                               : @"You’re still using the earlier NextBSD "
-                                 @"until you restart."
+                                    NSLocalizedString(@"You’re still using NextBSD %@ until "
+                                    @"you restart.", nil), previous]
+                               : NSLocalizedString(@"You’re still using the earlier NextBSD "
+                                 @"until you restart.", nil)
                         detail:bootenvs
-                               ? @"The update waits in a new boot "
+                               ? NSLocalizedString(@"The update waits in a new boot "
                                  @"environment; the system you’re using "
-                                 @"hasn’t changed."
-                               : @"Some apps may behave oddly until you "
+                                 @"hasn’t changed.", nil)
+                               : NSLocalizedString(@"Some apps may behave oddly until you "
                                  @"restart, because parts of the system were "
-                                 @"replaced while running."
+                                 @"replaced while running.", nil)
                           bold:NO
                             at:y];
         }
@@ -783,7 +783,7 @@ UPChannelTitle (NSString *name)
 /* "Download 561.2 MB", the mockup's chip. */
 - (CGFloat)addChipAt:(CGFloat)y
 {
-  NSTextField *chip = UPLabel ([@"Download " stringByAppendingString:
+  NSTextField *chip = UPLabel ([NSLocalizedString(@"Download ", nil) stringByAppendingString:
                                                UPSize (size)],
                                [NSFont systemFontOfSize:11], 300);
   NSRect f;
@@ -901,12 +901,12 @@ UPChannelTitle (NSString *name)
   if (phase == UPPhaseDownloading)
     {
       [progressText setStringValue:
-                      [NSString stringWithFormat:@"%@ of %@ · %@",
+                      [NSString stringWithFormat:NSLocalizedString(@"%@ of %@ · %@", nil),
                                 UPSize (done), UPSize (total),
                                 UPRemaining (rate > 0 ? (total - done) / rate
                                                       : 0)]];
       [progressRight setStringValue:
-                       rate > 0 ? [NSString stringWithFormat:@"%.1f MB/s",
+                       rate > 0 ? [NSString stringWithFormat:NSLocalizedString(@"%.1f MB/s", nil),
                                             rate / 1e6]
                                 : @""];
     }
@@ -1079,7 +1079,7 @@ UPChannelTitle (NSString *name)
       [self setPhase:UPPhaseUnavailable];
       return;
     }
-  NSRunAlertPanel (@"Update", @"%@", @"OK", nil, nil,
+  NSRunAlertPanel (NSLocalizedString(@"Update", nil), @"%@", @"OK", nil, nil,
                    [NBAuthorization messageForStatus:status]);
 }
 
@@ -1132,8 +1132,8 @@ UPChannelTitle (NSString *name)
 
 - (void)install:(id)sender
 {
-  NSString *reason = [@"install " stringByAppendingString:
-                                    [self updateName:NO]];
+  NSString *reason = [NSString stringWithFormat:NSLocalizedString(@"install %@", nil),
+                                                [self updateName:NO]];
   int rc;
 
   if (![NBAuthorizationPanel obtainAuthorization:installAuth
@@ -1167,11 +1167,11 @@ UPChannelTitle (NSString *name)
 
 - (void)confirmRestart:(id)sender
 {
-  NSBeginAlertSheet (@"Restart now?", @"Restart", @"Cancel", nil, window,
+  NSBeginAlertSheet (NSLocalizedString(@"Restart now?", nil), NSLocalizedString(@"Restart", nil), NSLocalizedString(@"Cancel", nil), nil, window,
                      self,
                      @selector (restartSheetDidEnd:returnCode:contextInfo:),
                      NULL, NULL,
-                     @"Open apps will quit. Make sure your work is saved.");
+                     NSLocalizedString(@"Open apps will quit. Make sure your work is saved.", nil));
 }
 
 - (void)restartSheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)code
@@ -1269,7 +1269,7 @@ UPChannelTitle (NSString *name)
   if (channels == nil)
     return y;
   y += UPGroupGap;
-  label = UPLabel (@"Update channel:", [NSFont systemFontOfSize:13], 160);
+  label = UPLabel (NSLocalizedString(@"Update channel:", nil), [NSFont systemFontOfSize:13], 160);
   [label sizeToFit];
   [label setFrameOrigin:NSMakePoint (UPTextX, y + 2)];
   [content addSubview:label];
@@ -1298,7 +1298,7 @@ UPChannelTitle (NSString *name)
   if (name == nil || [name isEqualToString:channel])
     return;
   if (![NBAuthorizationPanel obtainAuthorization:installAuth
-                                          reason:@"change the update channel"
+                                          reason:NSLocalizedString(@"change the update channel", nil)
                                        forWindow:window])
     {
       [sender selectItemWithTitle:UPChannelTitle (channel)];
@@ -1351,7 +1351,7 @@ UPChannelTitle (NSString *name)
   y += UPGroupGap;
   if (count == 0)
     {
-      label = UPLabel (@"Update couldn’t list the installed versions.",
+      label = UPLabel (NSLocalizedString(@"Update couldn’t list the installed versions.", nil),
                        [NSFont systemFontOfSize:13], 400);
       [label setFrameOrigin:NSMakePoint (UPTextX, y)];
       [content addSubview:label];
@@ -1363,7 +1363,7 @@ UPChannelTitle (NSString *name)
       NSString *name = [v objectForKey:@"name"];
       BOOL running = [[v objectForKey:@"running"] boolValue];
       BOOL next = [[v objectForKey:@"next"] boolValue];
-      NSString *tag = running ? @"Running" : next ? @"Starts next" : nil;
+      NSString *tag = running ? NSLocalizedString(@"Running", nil) : next ? NSLocalizedString(@"Starts next", nil) : nil;
       CGFloat bottom, x = right;
       NSButton *b;
 
@@ -1388,7 +1388,7 @@ UPChannelTitle (NSString *name)
       [content addSubview:label];
       if (!running && !next)
         {
-          b = [self button:@"Remove…" action:@selector (removeVersion:)
+          b = [self button:NSLocalizedString(@"Remove…", nil) action:@selector (removeVersion:)
                    primary:NO];
           [b setTag:(NSInteger) i];
           x -= NSWidth ([b frame]);
@@ -1398,7 +1398,7 @@ UPChannelTitle (NSString *name)
         }
       if (!running)
         {
-          b = [self button:@"Restart Into…" action:@selector (restartInto:)
+          b = [self button:NSLocalizedString(@"Restart Into…", nil) action:@selector (restartInto:)
                    primary:NO];
           [b setTag:(NSInteger) i];
           x -= NSWidth ([b frame]);
@@ -1410,7 +1410,7 @@ UPChannelTitle (NSString *name)
 
   /* The rows end UPStackGap down; the setting is a group of its own. */
   y += UPGroupGap - UPStackGap;
-  label = UPLabel (@"Keep the", [NSFont systemFontOfSize:13], 80);
+  label = UPLabel (NSLocalizedString(@"Keep the", nil), [NSFont systemFontOfSize:13], 80);
   [label sizeToFit];
   [label setFrameOrigin:NSMakePoint (UPMarginX, y + 2)];
   [content addSubview:label];
@@ -1426,8 +1426,8 @@ UPChannelTitle (NSString *name)
   [popup setTarget:self];
   [popup setAction:@selector (keepChanged:)];
   [content addSubview:popup];
-  label = UPLabel (@"most recent versions. Older ones are removed after "
-                   @"an update.", [NSFont systemFontOfSize:13],
+  label = UPLabel (NSLocalizedString(@"most recent versions. Older ones are removed after "
+                   @"an update.", nil), [NSFont systemFontOfSize:13],
                    right - NSMaxX ([popup frame]) - UPLabelGap);
   [label setFrameOrigin:NSMakePoint (NSMaxX ([popup frame]) + UPLabelGap,
                                      y + 2)];
@@ -1444,7 +1444,7 @@ UPChannelTitle (NSString *name)
   while ((v = [e nextObject]) != nil)
     if ([[v objectForKey:@"running"] boolValue])
       return UPVersionTitle ([v objectForKey:@"name"]);
-  return @"the version you’re using";
+  return NSLocalizedString(@"the version you’re using", nil);
 }
 
 - (void)restartInto:(id)sender
@@ -1453,13 +1453,13 @@ UPChannelTitle (NSString *name)
   NSString *title = UPVersionTitle (name);
 
   ASSIGN (pendingVersion, name);
-  NSBeginAlertSheet ([NSString stringWithFormat:@"Restart into %@?", title],
-                     @"Restart", @"Cancel", nil, window, self,
+  NSBeginAlertSheet ([NSString stringWithFormat:NSLocalizedString(@"Restart into %@?", nil), title],
+                     NSLocalizedString(@"Restart", nil), NSLocalizedString(@"Cancel", nil), nil, window, self,
                      @selector (versionSheetDidEnd:returnCode:contextInfo:),
                      NULL, (void *) 1,
-                     @"Apps and system files go back to %@. Your accounts, "
+                     NSLocalizedString(@"Apps and system files go back to %@. Your accounts, "
                      @"files and settings stay as they are. %@ stays "
-                     @"installed, and you can come back to it here.",
+                     @"installed, and you can come back to it here.", nil),
                      title, [self runningVersionTitle]);
 }
 
@@ -1469,13 +1469,13 @@ UPChannelTitle (NSString *name)
   NSString *title = UPVersionTitle ([v objectForKey:@"name"]);
 
   ASSIGN (pendingVersion, [v objectForKey:@"name"]);
-  NSBeginAlertSheet ([NSString stringWithFormat:@"Remove %@?", title],
-                     @"Remove", @"Cancel", nil, window, self,
+  NSBeginAlertSheet ([NSString stringWithFormat:NSLocalizedString(@"Remove %@?", nil), title],
+                     NSLocalizedString(@"Remove", nil), NSLocalizedString(@"Cancel", nil), nil, window, self,
                      @selector (versionSheetDidEnd:returnCode:contextInfo:),
                      NULL, (void *) 2,
-                     @"This frees %@. Your accounts, files and settings "
+                     NSLocalizedString(@"This frees %@. Your accounts, files and settings "
                      @"aren’t affected, but you won’t be able to go back to "
-                     @"this version.", [v objectForKey:@"space"]);
+                     @"this version.", nil), [v objectForKey:@"space"]);
 }
 
 - (void)versionSheetDidEnd:(NSWindow *)sheet returnCode:(NSInteger)code
@@ -1493,8 +1493,8 @@ UPChannelTitle (NSString *name)
 
 - (void)startPendingVersion
 {
-  NSString *reason = [@"restart into " stringByAppendingString:
-                                         UPVersionTitle (pendingVersion)];
+  NSString *reason = [NSString stringWithFormat:NSLocalizedString(@"restart into %@", nil),
+                                                UPVersionTitle (pendingVersion)];
   int rc;
 
   if (![NBAuthorizationPanel obtainAuthorization:installAuth
@@ -1510,8 +1510,8 @@ UPChannelTitle (NSString *name)
 
 - (void)removePendingVersion
 {
-  NSString *reason = [@"remove " stringByAppendingString:
-                                   UPVersionTitle (pendingVersion)];
+  NSString *reason = [NSString stringWithFormat:NSLocalizedString(@"remove %@", nil),
+                                                UPVersionTitle (pendingVersion)];
   int rc;
 
   if (![NBAuthorizationPanel obtainAuthorization:installAuth
@@ -1533,8 +1533,8 @@ UPChannelTitle (NSString *name)
   if (n == keep)
     return;
   if (![NBAuthorizationPanel obtainAuthorization:installAuth
-                                          reason:@"change how many versions "
-                                                 @"are kept"
+                                          reason:NSLocalizedString(@"change how many versions "
+                                                 @"are kept", nil)
                                        forWindow:window])
     {
       [sender selectItemWithTitle:[NSString stringWithFormat:@"%d", keep]];
